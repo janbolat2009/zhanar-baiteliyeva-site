@@ -86,7 +86,7 @@ export function home() {
     .join("");
 
   const recent = articles.filter((a) => a.year >= 2024).map((a) => publications.find((p) => p.title === a.title && p.year === a.year));
-  const recentHtml = recent.map((p) => pubItem(p, { filterable: false })).join("");
+  const recentHtml = recent.map((p) => pubItem(p, { filterable: false, details: false })).join("");
   const monograph = publications.find((p) => p.type === "book");
 
   const body = `
@@ -94,7 +94,7 @@ export function home() {
   <div class="container hero-grid">
     <div class="hero-copy">
       <h1 class="hero-name sw sw-load" aria-label="${esc(site.name)}"><span class="line" aria-hidden="true">${words("Zhanar", 0)}</span><span class="line" aria-hidden="true">${words("Baiteliyeva", 1)}</span></h1>
-      <p class="hero-role" data-hero style="--d:.55s">${esc(site.jobTitle)}, ${esc(site.department)}<br>${esc(site.school)}, ${esc(site.university)}, ${esc(site.place)}</p>
+      <p class="hero-role" data-hero style="--d:.5s"><strong>${esc(site.jobTitle)}</strong><span>${esc(site.department)}</span><span>${esc(site.school)}, ${esc(site.university)}</span><span>${esc(site.place)}</span></p>
       <p class="hero-lede" data-hero style="--d:.7s">Zhanar Baiteliyeva studies Kazakh and Turkic linguistics. Her work looks at the spoken Kazakh of multilingual youth, language contact and multilingualism, ethnolinguistics, and the teaching of Kazakh at university level. She holds the degree of Candidate of Philological Sciences in Turkic Languages.</p>
       <div class="hero-actions" data-hero style="--d:.85s">
         <a class="btn btn-primary" href="/publications/">Explore publications</a>

@@ -727,19 +727,9 @@ html:not(.js) .fold-controls { display: none; }
 
 .pub.is-entering { animation: fadeUp 0.6s var(--ease-out) both; animation-delay: var(--e, 0ms); }
 
-/* Reading progress and header */
-.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--gold), var(--turq)); transform: scaleX(0); transform-origin: left; pointer-events: none; }
-.site-header { transition: box-shadow 0.3s ease; view-transition-name: site-header; }
+/* Header shadow once the page scrolls */
+.site-header { transition: box-shadow 0.3s ease; }
 .site-header.is-scrolled { box-shadow: 0 14px 28px -24px rgba(11, 43, 49, 0.6); }
-
-/* Page-to-page transition where the browser supports it */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: vt-out 0.22s ease both; }
-  ::view-transition-new(root) { animation: vt-in 0.5s var(--ease-out) both; }
-  @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
-  @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
-}
 
 /* ---------- Signature: publications by year ---------- */
 .rhythm { background: var(--teal); color: var(--ivory); padding-block: clamp(2.5rem, 5.5vw, 4.25rem); }
@@ -845,10 +835,76 @@ html:not(.js) .fold-controls { display: none; }
   .choice input { margin-top: 0; }
 }
 
+/* =====================================================================
+   Refinements after visual review
+   ===================================================================== */
+
+/* Quieter links: lists of links are not underlined until hovered, and only
+   publication links and running text keep the external-link mark. */
+.pub-links a, .site-footer a, .theme-count, .more a, .jump a, .talks-nav a,
+.profile-links a, .plain-list a, .site-nav a { text-decoration: none; }
+.pub-links a:hover, .site-footer a:hover, .theme-count:hover, .more a:hover, .jump a:hover,
+.talks-nav a:hover, .profile-links a:hover, .plain-list a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.btn[target="_blank"]::after, .site-footer a[target="_blank"]::after,
+.profile-links a[target="_blank"]::after { content: none; }
+.pub-links a[target="_blank"]::after { opacity: 0.55; width: 0.55em; height: 0.55em; }
+
+/* Inner page heads sit on the page colour, closed by a rule */
+.page-head { background: var(--ivory); border-bottom: 1px solid var(--line); padding-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+.page-head h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); }
+
+/* Hero: clear hierarchy, portrait centred against the text */
+.hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+.hero-grid { align-items: center; gap: 2rem clamp(2rem, 6vw, 5rem); }
+.hero-role { display: grid; gap: 0.15rem; margin: 0 0 1.5rem; max-width: none; color: var(--muted); font-size: 1.02rem; font-weight: 400; line-height: 1.5; }
+.hero-role strong { color: var(--ink); font-family: var(--serif); font-size: 1.5rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.2rem; }
+.hero-lede { font-size: 1.1rem; max-width: 54ch; }
+.portrait-frame { background: none; width: min(100%, 24rem); }
+.portrait-img { aspect-ratio: 4 / 5; }
+.portrait-img img { object-position: 50% 18%; }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) 24rem; }
+}
+@media (max-width: 899px) {
+  .hero-portrait { order: -1; }
+  .portrait-frame { width: min(62%, 15rem); margin-right: 0.9rem; }
+}
+
+/* Section split: narrower heading column */
+@media (min-width: 900px) {
+  .split-grid { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.25rem clamp(3rem, 6vw, 6rem); }
+  .split-body { max-width: 50rem; }
+}
+
+/* Publication records: one quiet line of metadata */
+.pub-type { font-size: 0.9rem; }
+.badge { display: none; }
+.pub-more summary { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+.pub-more summary:hover { color: var(--turq-hover); }
+
+/* Colour keys use small squares, not hairlines that read as stray marks */
+.legend i { width: 0.7rem; height: 0.7rem; }
+.pubs .legend { margin-bottom: 0.4rem; }
+
+/* Teaching jump links and conference navigation */
+.jump ul { gap: 0.4rem 0.6rem; }
+.jump a { display: inline-block; padding: 0.3rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--teal); font-size: 0.92rem; background: var(--paper); }
+.jump a:hover { border-color: var(--turq); text-decoration: none; }
+@media (max-width: 959px) {
+  .jump ul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; scrollbar-width: none; }
+  .jump ul::-webkit-scrollbar { display: none; }
+  .jump li { flex: none; }
+  .talks-nav ul { display: none; }
+  .fold-controls { flex-direction: row; gap: 1.25rem; margin-top: 0; }
+}
+
+/* Footer: calmer type */
+.site-footer { font-size: 0.97rem; }
+.footer-grid li { padding: 0.12rem 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal-ready [data-reveal] { opacity: 1; transform: none; }
-  .progress { display: none; }
 }
 
 @media print {

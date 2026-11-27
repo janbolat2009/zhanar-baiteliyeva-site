@@ -11,7 +11,7 @@ const languageOf = (p) => {
 };
 
 // One bibliographic record. Used by the Publications page, the home page and the Books page.
-export function pubItem(p, { heading = "h3", filterable = true } = {}) {
+export function pubItem(p, { heading = "h3", filterable = true, details = true } = {}) {
   const group = groupOf(p.type);
   const themeKeys = p.themes || [];
   const links = (p.links || [])
@@ -44,12 +44,12 @@ export function pubItem(p, { heading = "h3", filterable = true } = {}) {
   <p class="pub-ref">${inline(p.ref)}</p>
   <div class="pub-foot">
     ${links ? `<ul class="pub-links" aria-label="Links for this publication">${links}</ul>` : ""}
-    <p class="pub-type"><span class="sr-only">Type: </span>${esc(typeLabels[p.type])}${p.peer ? `<span class="badge">Peer-reviewed</span>` : ""}</p>
+    <p class="pub-type">${filterable ? `<span class="sr-only">Type: </span>${esc(typeLabels[p.type])}${p.peer ? ", peer-reviewed" : ""}` : p.peer ? "Peer-reviewed" : ""}</p>
   </div>
-  <details class="pub-more">
+  ${details ? `<details class="pub-more">
     <summary>Details</summary>
     <dl>${rows}</dl>
-  </details>
+  </details>` : ""}
 </li>`;
 }
 

@@ -27,7 +27,6 @@ function header(path) {
   return `
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header>
-  <div class="progress" data-progress aria-hidden="true"></div>
   <div class="container header-inner">
     <a class="brand" href="/"${isHome ? ' aria-current="page"' : ""} aria-label="${esc(site.name)}, home">${esc(site.name)}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
@@ -123,7 +122,7 @@ export function pageHead({ title, lede, crumbs = "" }) {
 <section class="page-head">
   <div class="container page-head-inner">
     ${heading("h1", title, { mode: "load" })}
-    ${lede ? `<p class="lede" data-hero style="--d:.45s">${lede}</p>` : ""}
+    ${lede ? `<p class="lede" data-hero style="--d:.25s">${lede}</p>` : ""}
     ${crumbs}
   </div>
 </section>`;
