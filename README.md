@@ -42,7 +42,7 @@ To correct or add an entry, edit the record and run `node build.mjs`. The build 
 
 ## Settings to complete
 
-- **Booking link.** `bookingUrl` in `src/data/site.mjs` holds the placeholder `BOOKING_URL_HERE`. While it is unchanged, every “Book a meeting” button opens an e-mail request instead, so visitors never reach a dead link. Replace it with the real scheduling URL and the buttons open it in a new tab.
+- **Booking link.** `bookingUrl` in `src/data/site.mjs` is the Google Calendar appointment page; every “Book a meeting” button opens it in a new tab. If the value is ever set back to `BOOKING_URL_HERE`, the buttons fall back to an e-mail request so that visitors never reach a dead link.
 - **Site address.** Set the `SITE_URL` environment variable in Vercel (or edit `site.url`) to the final domain. It feeds canonical URLs, Open Graph tags and `sitemap.xml`.
 - **Favicon and share image.** `src/assets/favicon.svg` is a simple placeholder. `src/assets/img/og.png` is the 1200×630 share image.
 

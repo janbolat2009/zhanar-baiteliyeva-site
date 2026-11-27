@@ -16,7 +16,7 @@ export const site = {
   // Replace with the real scheduling link (Calendly, Outlook Bookings, NU booking page, ...).
   // While it still holds the placeholder, the "Book a meeting" button falls back to an
   // e-mail request so that no visitor lands on a dead link.
-  bookingUrl: "BOOKING_URL_HERE",
+  bookingUrl: "https://calendar.app.google/ppxWh9iXwwDdFSQy8",
 
   lastReviewed: "27 November 2026",
   description:
