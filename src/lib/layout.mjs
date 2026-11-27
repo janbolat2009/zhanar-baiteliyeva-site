@@ -1,5 +1,18 @@
 import { site, nav, profiles } from "../data/site.mjs";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { esc, ext, heading } from "./html.mjs";
+
+// Assets are cached for a year, so every URL carries a fingerprint of the file's
+// content. A changed file gets a new URL and browsers can never mix old and new.
+const fingerprints = new Map();
+export function asset(path) {
+  if (!fingerprints.has(path)) {
+    const buf = readFileSync(new URL(`../assets/${path}`, import.meta.url));
+    fingerprints.set(path, createHash("sha1").update(buf).digest("hex").slice(0, 10));
+  }
+  return `/assets/${path}?v=${fingerprints.get(path)}`;
+}
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400..700&family=Onest:wght@400..700&display=swap";
@@ -69,7 +82,7 @@ function footer() {
 </footer>`;
 }
 
-export function page({ path, title, description, body, jsonld, ogImage = "/assets/img/og.png", extraHead = "", pageScript = "" }) {
+export function page({ path, title, description, body, jsonld, ogImage = asset("img/og.png"), extraHead = "", pageScript = "" }) {
   const full = path === "/" ? `${site.name} | ${site.jobTitle}, ${site.university}` : `${title} | ${site.name}`;
   const url = site.url + path;
   const desc = description || site.description;
@@ -98,7 +111,7 @@ export function page({ path, title, description, body, jsonld, ogImage = "/asset
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="${asset("css/main.css")}">
 <script>document.documentElement.classList.add("js")</script>
 ${extraHead}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
@@ -109,7 +122,7 @@ ${header(path)}
 ${body}
 </main>
 ${footer()}
-<script src="/assets/js/main.js" defer></script>
+<script src="${asset("js/main.js")}" defer></script>
 ${pageScript}
 </body>
 </html>

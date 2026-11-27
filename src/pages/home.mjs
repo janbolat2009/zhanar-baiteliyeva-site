@@ -2,7 +2,7 @@ import { site, profiles, themes } from "../data/site.mjs";
 import { publications, articles } from "../data/publications.mjs";
 import { mainProject } from "../data/service.mjs";
 import { esc, ext, words, heading, plural } from "../lib/html.mjs";
-import { bookingLink } from "../lib/layout.mjs";
+import { bookingLink, asset } from "../lib/layout.mjs";
 import { pubItem, split, groupOf } from "../lib/components.mjs";
 
 const countFor = (key) => publications.filter((p) => (p.themes || []).includes(key)).length;
@@ -104,7 +104,7 @@ export function home() {
     </div>
     <figure class="hero-portrait">
       <div class="portrait-frame">
-        <div class="portrait-img"><img src="/assets/img/portrait.jpg" width="580" height="580" alt="Portrait of Zhanar Baiteliyeva" fetchpriority="high"></div>
+        <div class="portrait-img"><img src="${asset("img/portrait.jpg")}" width="580" height="580" alt="Portrait of Zhanar Baiteliyeva" fetchpriority="high"></div>
       </div>
     </figure>
   </div>
