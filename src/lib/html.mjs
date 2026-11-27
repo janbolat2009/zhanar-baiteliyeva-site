@@ -26,7 +26,22 @@ export const ext = (label, url, cls = "") =>
 export const internal = (label, href, cls = "") =>
   `<a${cls ? ` class="${cls}"` : ""} href="${esc(href)}">${esc(label)}</a>`;
 
-export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// Splits text into words that can rise out of a mask (see .sw in main.css).
+// Done at build time, so there is no flash and nothing depends on JavaScript.
+export const words = (text, start = 0) => {
+  let k = start;
+  return String(text)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => `<span class="w"><span class="wi" style="--k:${k++}">${esc(w)}</span></span>`)
+    .join(" ");
+};
+
+// A heading whose words animate. The full text stays available to assistive tech.
+export const heading = (tag, text, { cls = "", mode = "scroll", id = "" } = {}) =>
+  `<${tag}${id ? ` id="${id}"` : ""} class="sw sw-${mode}${cls ? ` ${cls}` : ""}" aria-label="${esc(text)}"><span aria-hidden="true">${words(text)}</span></${tag}>`;
+
+export const plural =(n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Strip quote marks so a talk title can be matched to its proceedings entry.
 export const normTitle = (s = "") => s.replace(/[«»“”"]/g, "").replace(/\s+/g, " ").trim().toLowerCase();

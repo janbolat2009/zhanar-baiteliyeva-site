@@ -1,5 +1,5 @@
 import { site, nav, profiles } from "../data/site.mjs";
-import { esc, ext } from "./html.mjs";
+import { esc, ext, heading } from "./html.mjs";
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400..700&family=Onest:wght@400..700&display=swap";
@@ -27,6 +27,7 @@ function header(path) {
   return `
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header" data-header>
+  <div class="progress" data-progress aria-hidden="true"></div>
   <div class="container header-inner">
     <a class="brand" href="/"${isHome ? ' aria-current="page"' : ""} aria-label="${esc(site.name)}, home">${esc(site.name)}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
@@ -92,7 +93,7 @@ export function page({ path, title, description, body, jsonld, ogImage = "/asset
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Zhanar Baiteliyeva, Assistant Professor at Nazarbayev University, set beside the nine additional letters of the Kazakh Cyrillic alphabet.">
+<meta property="og:image:alt" content="Zhanar Baiteliyeva, Assistant Professor in Kazakh and Turkic linguistics at Nazarbayev University, Astana.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,8 +122,8 @@ export function pageHead({ title, lede, crumbs = "" }) {
   return `
 <section class="page-head">
   <div class="container page-head-inner">
-    <h1>${esc(title)}</h1>
-    ${lede ? `<p class="lede">${lede}</p>` : ""}
+    ${heading("h1", title, { mode: "load" })}
+    ${lede ? `<p class="lede" data-hero style="--d:.45s">${lede}</p>` : ""}
     ${crumbs}
   </div>
 </section>`;

@@ -1,23 +1,81 @@
 import { site, profiles, themes } from "../data/site.mjs";
 import { publications, articles } from "../data/publications.mjs";
 import { mainProject } from "../data/service.mjs";
-import { esc, ext } from "../lib/html.mjs";
+import { esc, ext, words, heading, plural } from "../lib/html.mjs";
 import { bookingLink } from "../lib/layout.mjs";
-import { pubItem, split } from "../lib/components.mjs";
-
-const LETTERS = [
-  ["Ә", "ә"], ["Ғ", "ғ"], ["Қ", "қ"], ["Ң", "ң"], ["Ө", "ө"],
-  ["Ұ", "ұ"], ["Ү", "ү"], ["Һ", "һ"], ["І", "і"],
-];
+import { pubItem, split, groupOf } from "../lib/components.mjs";
 
 const countFor = (key) => publications.filter((p) => (p.themes || []).includes(key)).length;
+
+// Publications per year, split by kind. Drawn as the signature chart under the hero.
+function rhythm() {
+  const years = publications.map((p) => p.year);
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  const cols = [];
+  for (let y = first; y <= last; y++) {
+    const list = publications.filter((p) => p.year === y);
+    cols.push({
+      y,
+      art: list.filter((p) => groupOf(p.type) === "article").length,
+      proc: list.filter((p) => groupOf(p.type) === "proceedings").length,
+      book: list.filter((p) => groupOf(p.type) === "books").length,
+      total: list.length,
+    });
+  }
+  const max = Math.max(...cols.map((c) => c.total));
+  const detail = (c) =>
+    [
+      c.art && plural(c.art, "journal article", "journal articles"),
+      c.proc && plural(c.proc, "conference paper", "conference papers"),
+      c.book && plural(c.book, "book or teaching material", "books or teaching materials"),
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+  const items = cols
+    .map((c, i) => {
+      const tick = c.y % 5 === 0;
+      const label = tick ? `<span class="ry-label">${c.y}</span>` : "";
+      if (!c.total)
+        return `<li class="ry is-empty" style="--i:${i}"><span class="stack" aria-hidden="true"></span>${label}</li>`;
+      const text = `${c.y}: ${plural(c.total, "publication", "publications")} (${detail(c)})`;
+      return `
+      <li class="ry" style="--i:${i};--h:${(c.total / max).toFixed(3)}">
+        <a href="/publications/?year=${c.y}" data-readout="${esc(text)}" aria-label="${esc(text)}">
+          <span class="stack" aria-hidden="true">
+            ${c.book ? `<i class="s-book" style="flex-grow:${c.book}"></i>` : ""}${c.proc ? `<i class="s-proc" style="flex-grow:${c.proc}"></i>` : ""}${c.art ? `<i class="s-art" style="flex-grow:${c.art}"></i>` : ""}
+          </span>${label}
+        </a>
+      </li>`;
+    })
+    .join("");
+
+  return `
+<section class="rhythm" data-inview aria-labelledby="rhythm-h">
+  <div class="container">
+    <div class="rhythm-head">
+      ${heading("h2", `${publications.length} publications, ${first} to ${last}`, { id: "rhythm-h", mode: "scroll" })}
+      <p class="rhythm-readout" data-readout-out aria-live="polite" data-default="Point at a year, or tap it, to open that year’s publications.">Point at a year, or tap it, to open that year’s publications.</p>
+    </div>
+    <div class="rhythm-scroll" data-rhythm-scroll tabindex="0" role="group" aria-label="Publications per year, scrollable">
+      <ol class="rhythm-chart" style="--n:${cols.length}" data-rhythm>${items}</ol>
+    </div>
+    <ul class="legend legend-dark" aria-label="Colour key">
+      <li><i class="k-art"></i>Journal articles</li>
+      <li><i class="k-proc"></i>Conference papers</li>
+      <li><i class="k-book"></i>Books and teaching materials</li>
+    </ul>
+  </div>
+</section>`;
+}
 
 export function home() {
   const featuredThemes = ["youth", "multi", "ethno", "teach", "mongolia"];
   const themeRows = featuredThemes
     .map(
-      (k) => `
-    <li class="theme-row">
+      (k, i) => `
+    <li class="theme-row" style="--i:${i}">
       <div>
         <h3>${esc(themes[k].label)}</h3>
         <p>${esc(themes[k].text)}</p>
@@ -35,10 +93,10 @@ export function home() {
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <h1 class="hero-name"><span>Zhanar</span> <span>Baiteliyeva</span></h1>
-      <p class="hero-role">${esc(site.jobTitle)}, ${esc(site.department)}<br>${esc(site.school)}, ${esc(site.university)}, ${esc(site.place)}</p>
-      <p class="hero-lede">Zhanar Baiteliyeva studies Kazakh and Turkic linguistics. Her work looks at the spoken Kazakh of multilingual youth, language contact and multilingualism, ethnolinguistics, and the teaching of Kazakh at university level. She holds the degree of Candidate of Philological Sciences in Turkic Languages.</p>
-      <div class="hero-actions">
+      <h1 class="hero-name sw sw-load" aria-label="${esc(site.name)}"><span class="line" aria-hidden="true">${words("Zhanar", 0)}</span><span class="line" aria-hidden="true">${words("Baiteliyeva", 1)}</span></h1>
+      <p class="hero-role" data-hero style="--d:.55s">${esc(site.jobTitle)}, ${esc(site.department)}<br>${esc(site.school)}, ${esc(site.university)}, ${esc(site.place)}</p>
+      <p class="hero-lede" data-hero style="--d:.7s">Zhanar Baiteliyeva studies Kazakh and Turkic linguistics. Her work looks at the spoken Kazakh of multilingual youth, language contact and multilingualism, ethnolinguistics, and the teaching of Kazakh at university level. She holds the degree of Candidate of Philological Sciences in Turkic Languages.</p>
+      <div class="hero-actions" data-hero style="--d:.85s">
         <a class="btn btn-primary" href="/publications/">Explore publications</a>
         <a class="btn btn-secondary" href="/about/">About</a>
         ${bookingLink("Book a meeting", "btn btn-secondary")}
@@ -46,20 +104,13 @@ export function home() {
     </div>
     <figure class="hero-portrait">
       <div class="portrait-frame">
-        <img src="/assets/img/portrait.jpg" width="324" height="392" alt="Portrait of Zhanar Baiteliyeva" fetchpriority="high">
+        <div class="portrait-img"><img src="/assets/img/portrait.jpg" width="580" height="580" alt="Portrait of Zhanar Baiteliyeva" fetchpriority="high"></div>
       </div>
     </figure>
   </div>
 </section>
 
-<section class="letters" aria-label="The nine additional letters of the Kazakh Cyrillic alphabet">
-  <div class="container">
-    <div class="letters-row" role="img" aria-label="Ә ә, Ғ ғ, Қ қ, Ң ң, Ө ө, Ұ ұ, Ү ү, Һ һ, І і" lang="kk">
-      ${LETTERS.map(([u, l], i) => `<span class="letter" style="--i:${i}" aria-hidden="true">${u}${l}</span>`).join("")}
-    </div>
-    <p class="letters-caption">The nine letters that Kazakh adds to the Russian Cyrillic alphabet.</p>
-  </div>
-</section>
+${rhythm()}
 
 ${split(
   "research",

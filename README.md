@@ -38,6 +38,8 @@ Everything on the pages comes from `src/data/`:
 - `service.mjs`: courses, project, grants, fieldwork, service, professional development
 - `profile.mjs`: education, employment, awards, media items
 
+Colours, type, touch rules and every animation are documented in `DESIGN.md`.
+
 To correct or add an entry, edit the record and run `node build.mjs`. The build stops if a publication has no authors, title, year or reference line, or if a link is not an `http(s)` URL.
 
 ## Settings to complete

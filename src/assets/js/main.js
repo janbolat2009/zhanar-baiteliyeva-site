@@ -36,7 +36,7 @@
   }
 
   /* ---------- Gentle reveal on scroll ---------- */
-  var revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal], [data-inview]"));
   if (revealEls.length && "IntersectionObserver" in window && !reduceMotion) {
     document.documentElement.classList.add("reveal-ready");
     var io = new IntersectionObserver(
@@ -77,6 +77,44 @@
     });
   }
 
+  /* ---------- Reading progress and header shadow ---------- */
+  var bar = document.querySelector("[data-progress]");
+  var ticking = false;
+  function paintScroll() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    if (bar) bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(paintScroll);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", paintScroll);
+  paintScroll();
+
+  /* ---------- Publications-by-year chart ---------- */
+  var chart = document.querySelector("[data-rhythm]");
+  if (chart) {
+    var out = document.querySelector("[data-readout-out]");
+    var fallback = out ? out.getAttribute("data-default") : "";
+    var show = function (e) {
+      var a = e.target.closest("a[data-readout]");
+      if (a && out) out.textContent = a.getAttribute("data-readout");
+    };
+    var reset = function () { if (out) out.textContent = fallback; };
+    chart.addEventListener("mouseover", show);
+    chart.addEventListener("focusin", show);
+    chart.addEventListener("mouseleave", reset);
+    chart.addEventListener("focusout", reset);
+    // On narrow screens the chart scrolls sideways; start at the recent years.
+    var scroller = document.querySelector("[data-rhythm-scroll]");
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  }
+
   /* ---------- Expand / collapse all details ---------- */
   var detailsToggle = document.querySelector("[data-toggle-details]");
   if (detailsToggle) {
@@ -114,9 +152,41 @@
   var groups = Array.prototype.slice.call(document.querySelectorAll("[data-year-group]"));
   var countEl = document.querySelector("[data-count]");
   var emptyEl = document.querySelector("[data-empty]");
-  var panel = document.getElementById("filters");
+  var countCopy = document.querySelector("[data-count-copy]");
+  var activeEl = document.querySelector("[data-active]");
+  var firstApply = true;
 
-  if (panel && window.matchMedia && window.matchMedia("(max-width: 959px)").matches) panel.open = false;
+  /* Bottom sheet on phones: a floating button opens the same filter panel. */
+  var sheet = document.querySelector("[data-sheet]");
+  var backdrop = document.querySelector("[data-sheet-backdrop]");
+  var fab = document.querySelector("[data-sheet-open]");
+  var narrow = window.matchMedia ? window.matchMedia("(max-width: 959px)") : { matches: false };
+  function setSheet(open) {
+    if (!sheet || !fab) return;
+    sheet.classList.toggle("is-open", open);
+    if (backdrop) backdrop.classList.toggle("is-open", open);
+    document.body.classList.toggle("sheet-open", open && narrow.matches);
+    fab.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && narrow.matches) {
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-modal", "true");
+      var first = sheet.querySelector("input, select");
+      if (first) window.setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
+    } else {
+      sheet.removeAttribute("role");
+      sheet.removeAttribute("aria-modal");
+      if (!open && narrow.matches) fab.focus({ preventScroll: true });
+    }
+  }
+  if (sheet && fab) {
+    fab.addEventListener("click", function () { setSheet(true); });
+    document.querySelectorAll("[data-sheet-close]").forEach(function (b) { b.addEventListener("click", function () { setSheet(false); }); });
+    if (backdrop) backdrop.addEventListener("click", function () { setSheet(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && sheet.classList.contains("is-open")) setSheet(false);
+    });
+    window.addEventListener("resize", function () { if (!narrow.matches) setSheet(false); });
+  }
 
   function selectedType() {
     var r = form.querySelector('input[name="type"]:checked');
@@ -131,7 +201,9 @@
     var theme = form.elements.theme.value;
     var shown = 0;
 
+    var enter = 0;
     items.forEach(function (li) {
+      var wasHidden = li.hidden;
       var ok = true;
       if (type && li.dataset.group !== type) ok = false;
       if (ok && year && li.dataset.year !== year) ok = false;
@@ -144,13 +216,30 @@
       }
       li.hidden = !ok;
       if (ok) shown++;
+      // Records that come back after a filter change rise in one after another.
+      if (ok && wasHidden && !firstApply && !reduceMotion && enter < 14) {
+        li.style.setProperty("--e", enter * 32 + "ms");
+        li.classList.add("is-entering");
+        li.addEventListener("animationend", function done() {
+          li.classList.remove("is-entering");
+          li.removeEventListener("animationend", done);
+        });
+        enter++;
+      }
     });
+    firstApply = false;
 
     groups.forEach(function (g) {
       g.hidden = !g.querySelector(".pub:not([hidden])");
     });
     if (countEl) countEl.textContent = String(shown);
+    if (countCopy) countCopy.textContent = String(shown);
     if (emptyEl) emptyEl.hidden = shown !== 0;
+    if (activeEl) {
+      var active = (q ? 1 : 0) + (type ? 1 : 0) + (year ? 1 : 0) + (theme ? 1 : 0);
+      activeEl.hidden = active === 0;
+      activeEl.textContent = String(active);
+    }
 
     if (updateUrl !== false && window.history && history.replaceState) {
       var p = new URLSearchParams();

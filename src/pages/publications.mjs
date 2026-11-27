@@ -51,9 +51,12 @@ ${pageHead({
 })}
 <section class="section pubs" aria-label="Publication list">
   <div class="container pubs-layout">
-    <aside class="pub-filters" aria-label="Filters">
-      <details class="filters" id="filters" open>
-        <summary>Filter publications</summary>
+    <aside class="pub-filters" id="filters-panel" aria-label="Filters" data-sheet>
+      <div class="sheet-head">
+        <h2>Filter publications</h2>
+        <button class="linklike sheet-close" type="button" data-sheet-close>Done</button>
+      </div>
+      <div class="filters">
         <form class="filter-form" data-filters novalidate>
           <div class="field">
             <label for="f-q">Search</label>
@@ -73,8 +76,12 @@ ${pageHead({
           </div>
           <button class="btn btn-secondary btn-small" type="reset" data-reset>Clear filters</button>
         </form>
-      </details>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn btn-primary" type="button" data-sheet-close>Show <span data-count-copy>${total}</span> publications</button>
+      </div>
     </aside>
+    <div class="sheet-backdrop" data-sheet-backdrop></div>
     <div class="pub-results">
       <p class="result-count" role="status" aria-live="polite"><span data-count>${total}</span> of ${total} publications shown</p>
       <ul class="legend" aria-label="Colour key for the bar at the left of each record">
@@ -83,13 +90,14 @@ ${pageHead({
         <li class="l-book"><i></i>Book or teaching material</li>
       </ul>
       <div data-empty hidden class="empty">
-        <p>No publication matches these filters.</p>
+        <p>No publication matches these filters. Clear them to see all ${total} records.</p>
         <button class="btn btn-secondary btn-small" type="button" data-reset>Clear filters</button>
       </div>
       <div class="toolbar"><button class="linklike" type="button" data-toggle-details aria-pressed="false">Show all details</button></div>
       ${groups}
     </div>
   </div>
+  <button class="filter-fab" type="button" data-sheet-open aria-controls="filters-panel" aria-expanded="false">Filters<span class="fab-n" data-active hidden></span></button>
 </section>`;
 
   return {

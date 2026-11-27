@@ -1,4 +1,4 @@
-import { esc, inline, langAttr, ext } from "./html.mjs";
+import { esc, inline, langAttr, ext, heading } from "./html.mjs";
 import { themes, typeLabels } from "../data/site.mjs";
 
 export const groupOf = (type) =>
@@ -74,7 +74,7 @@ export function split(id, title, content, { intro = "" } = {}) {
 <section class="section split" id="${id}" aria-labelledby="${id}-h" data-reveal>
   <div class="container split-grid">
     <div class="split-head">
-      <h2 id="${id}-h">${esc(title)}</h2>
+      ${heading("h2", title, { id: `${id}-h` })}
       ${intro ? `<p class="split-intro">${intro}</p>` : ""}
     </div>
     <div class="split-body">${content}</div>

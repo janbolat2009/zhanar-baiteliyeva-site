@@ -7,10 +7,10 @@ import { split, rows } from "../lib/components.mjs";
 
 export function research() {
   const themeBlocks = Object.entries(themes)
-    .map(([k, t]) => {
+    .map(([k, t], i) => {
       const n = publications.filter((p) => (p.themes || []).includes(k)).length;
       return `
-    <li class="theme-row">
+    <li class="theme-row" style="--i:${i}">
       <div>
         <h3>${esc(t.label)}</h3>
         <p>${esc(t.text)}</p>

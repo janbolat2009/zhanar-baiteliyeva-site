@@ -27,7 +27,7 @@ export function about() {
   const career = `<ol class="timeline">${employment
     .map(
       (j, i) => `
-    <li class="timeline-item${i === 0 ? " is-current" : ""}">
+    <li class="timeline-item${i === 0 ? " is-current" : ""}" style="--i:${i}">
       <p class="timeline-when">${esc(j.period)}</p>
       <div>
         <h3>${esc(j.role)}</h3>
