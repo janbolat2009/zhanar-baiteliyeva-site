@@ -1,8 +1,8 @@
 import { awards } from "../data/profile.mjs";
 import { awardKindKk } from "../data/i18n.mjs";
+import { awardsKk, kkDate } from "../data/i18n-lists.mjs";
 import { esc, t } from "../lib/html.mjs";
 import { pageHead } from "../lib/layout.mjs";
-import { originalNote } from "../lib/components.mjs";
 
 export function awardsPage() {
   const years = [...new Set(awards.map((a) => a.year))].sort((a, b) => b - a);
@@ -14,9 +14,9 @@ export function awardsPage() {
           (a, i) => `
       <li class="award card" data-anim style="--i:${Math.min(i, 5)}">
         <span class="award-kind">${t(a.kind, awardKindKk[a.kind])}</span>
-        <p class="award-date">${esc(a.date)}</p>
-        <p class="award-text">${esc(a.text)}</p>
-        <p class="award-issuer">${esc(a.issuer)}</p>
+        <p class="award-date">${t(a.date, kkDate(a.date))}</p>
+        <p class="award-text">${t(a.text, awardsKk[awards.indexOf(a)].text)}</p>
+        <p class="award-issuer">${t(a.issuer, awardsKk[awards.indexOf(a)].issuer)}</p>
       </li>`
         )
         .join("");
@@ -36,7 +36,7 @@ ${pageHead({
   ledeKk: `CV-дегі барлық ${awards.length} марапат, грамота мен алғыс хат, соңғысынан бастап.`,
 })}
 <section class="section tone-sand" aria-label="Awards by year">
-  <div class="container">${originalNote()}${groups}</div>
+  <div class="container">${groups}</div>
 </section>`;
 
   return {

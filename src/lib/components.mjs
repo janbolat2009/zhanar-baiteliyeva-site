@@ -1,6 +1,7 @@
 import { esc, inline, langAttr, ext, heading, t, th } from "./html.mjs";
 import { themes, typeLabels } from "../data/site.mjs";
 import { themesKk, typeKk } from "../data/i18n.mjs";
+import { kkDate } from "../data/i18n-lists.mjs";
 
 export const groupOf = (type) =>
   ["book", "textbook", "course", "encyclopedia"].includes(type) ? "books" : type;
@@ -56,13 +57,13 @@ export function pubItem(p, { heading: h = "h3", filterable = true, details = tru
 }
 
 // Date and text rows (service, development, fieldwork). Text stays as in the CV.
-export function rows(items, { link = true } = {}) {
+export function rows(items, { link = true, kk = null } = {}) {
   return `<ul class="rows">${items
     .map(
       (it, i) => `
   <li class="row" data-anim style="--i:${Math.min(i, 8)}">
-    <p class="row-date">${esc(it.date)}</p>
-    <div class="row-body"><p>${inline(it.text)}${link && it.link ? ` ${ext(it.link[0], it.link[1])}` : ""}</p></div>
+    <p class="row-date">${t(it.date, kkDate(it.date))}</p>
+    <div class="row-body"><p>${th(inline(it.text), kk && kk[i] ? esc(kk[i]) : null)}${link && it.link ? ` ${ext(it.link[0], it.link[1])}` : ""}</p></div>
   </li>`
     )
     .join("")}</ul>`;
@@ -85,7 +86,7 @@ export function split(id, title, content, { intro = "", introKk = null, kk = nul
 }
 
 // Notice shown in Kazakh above lists kept in the CV's original language.
-export const originalNote = () =>
-  `<p class="orig-note" data-l="kk" lang="kk">Бұл бөлімдегі жазбалар CV-дегі түпнұсқа тілінде (ағылшынша) берілген.</p>`;
+export const originalNote = (text = "Бұл бөлімдегі жазбалар CV-дегі түпнұсқа тілінде (ағылшынша) берілген.") =>
+  `<p class="orig-note" data-l="kk" lang="kk">${text}</p>`;
 
 export const card = (inner, cls = "") => `<div class="card${cls ? ` ${cls}` : ""}" data-anim>${inner}</div>`;

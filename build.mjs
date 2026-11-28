@@ -33,6 +33,22 @@ for (const p of publications) {
   }
 }
 
+// Kazakh list translations must line up with their English sources.
+{
+  const svc = await import("./src/data/service.mjs");
+  const tk = await import("./src/data/talks.mjs");
+  const pr = await import("./src/data/profile.mjs");
+  const kk = await import("./src/data/i18n-lists.mjs");
+  const pairs = [
+    ...svc.serviceGroups.map((g) => [g.id, g.items, kk.serviceKk[g.id]]),
+    ["mentoring", svc.mentoring, kk.mentoringKk], ["fieldwork", svc.fieldwork, kk.fieldworkKk],
+    ["development", svc.development, kk.developmentKk], ["grants", svc.grants, kk.grantsKk],
+    ["presentations", tk.presentations, kk.presentationsKk], ["seminars", tk.seminars, kk.seminarsKk],
+    ["invited", tk.invited, kk.invitedKk], ["awards", pr.awards, kk.awardsKk],
+  ];
+  for (const [name, en, kz] of pairs) if (!kz || kz.length !== en.length) throw new Error(`Kazakh list ${name}: ${kz && kz.length} vs ${en.length}`);
+}
+
 const pages = [home(), about(), research(), publicationsPage(), books(), conferences(), teaching(), awardsPage(), mediaPage(), contact()];
 const notfound = notFound();
 

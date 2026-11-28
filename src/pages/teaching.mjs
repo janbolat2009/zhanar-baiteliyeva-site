@@ -1,8 +1,9 @@
 import { courses, mentoring, serviceGroups, development } from "../data/service.mjs";
 import { coursesKk, serviceTitleKk } from "../data/i18n.mjs";
+import { serviceKk, mentoringKk, developmentKk } from "../data/i18n-lists.mjs";
 import { esc, t } from "../lib/html.mjs";
 import { pageHead } from "../lib/layout.mjs";
-import { split, rows, originalNote } from "../lib/components.mjs";
+import { split, rows } from "../lib/components.mjs";
 
 export function teaching() {
   const courseCards = `<div class="course-grid">${courses
@@ -22,7 +23,7 @@ export function teaching() {
   const tones = ["ivory", "sand"];
   const groups = serviceGroups
     .map((g, i) =>
-      split(g.id, g.title, `${originalNote()}<div class="card">${rows(g.items)}</div>`, {
+      split(g.id, g.title, `<div class="card">${rows(g.items, { kk: serviceKk[g.id] })}</div>`, {
         kk: serviceTitleKk[g.id],
         tone: tones[(i + 1) % 2],
         intro: `${g.items.length} entries`,
@@ -50,7 +51,7 @@ ${pageHead({
   crumbs: jump,
 })}
 ${split("courses", "Courses at Nazarbayev University", courseCards, { kk: "Назарбаев Университетіндегі курстар", tone: "teal" })}
-${split("mentoring", "Mentoring and student research", `${originalNote()}<div class="card">${rows(mentoring)}</div>`, {
+${split("mentoring", "Mentoring and student research", `<div class="card">${rows(mentoring, { kk: mentoringKk })}</div>`, {
   kk: "Тәлімгерлік және студенттік зерттеулер",
   intro: "Individual students are not named here.",
   introKk: "Студенттердің аты-жөні көрсетілмейді.",
@@ -59,7 +60,7 @@ ${groups}
 ${split(
   "development",
   "Professional development",
-  `${originalNote()}<details class="long-list card"><summary>${t(`Show all ${development.length} trainings, seminars and courses`, `Барлық ${development.length} тренинг, семинар мен курсты көрсету`)}</summary>${rows(development)}</details>`,
+  `<details class="long-list card"><summary>${t(`Show all ${development.length} trainings, seminars and courses`, `Барлық ${development.length} тренинг, семинар мен курсты көрсету`)}</summary>${rows(development, { kk: developmentKk })}</details>`,
   { kk: "Біліктілікті арттыру", tone: "paper", intro: "Trainings, seminars and courses attended, newest first.", introKk: "Қатысқан тренингтер, семинарлар мен курстар, соңғысынан бастап." }
 )}`;
 

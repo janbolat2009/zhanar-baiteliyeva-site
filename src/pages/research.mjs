@@ -2,9 +2,10 @@ import { themes } from "../data/site.mjs";
 import { publications } from "../data/publications.mjs";
 import { mainProject, grants, fieldwork } from "../data/service.mjs";
 import { themesKk, projectKk } from "../data/i18n.mjs";
+import { fieldworkKk, grantsKk, outputsKk, relatedKk, projectNoteKk, kkDate } from "../data/i18n-lists.mjs";
 import { esc, t } from "../lib/html.mjs";
 import { pageHead } from "../lib/layout.mjs";
-import { split, rows, originalNote } from "../lib/components.mjs";
+import { split, rows } from "../lib/components.mjs";
 
 export function research() {
   const themeCards = Object.entries(themes)
@@ -43,30 +44,28 @@ export function research() {
         </div>
         <div class="card card-gold" data-anim data-anim-from="right" style="--i:1">
           <h3 class="card-title">${t("Activities the CV links to the project", "CV-де жобамен байланыстырылған іс-шаралар")}</h3>
-          ${originalNote()}
-          <ul class="plain-list">${mainProject.outputs.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+          <ul class="plain-list">${mainProject.outputs.map((o, i) => `<li>${t(o, outputsKk[i])}</li>`).join("")}</ul>
           <h3 class="card-title">${t("Related publications on the same topic", "Осы тақырыптағы жарияланымдар")}</h3>
-          <ul class="plain-list">${mainProject.related.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+          <ul class="plain-list">${mainProject.related.map((o, i) => `<li>${t(o, relatedKk[i])}</li>`).join("")}</ul>
         </div>
       </div>
     </div>
-    <p class="entry-note">${esc(mainProject.note)}</p>`;
+    <p class="entry-note">${t(mainProject.note, projectNoteKk)}</p>`;
 
   const grantTable = `
     <div class="card table-card" data-anim>
-      ${originalNote()}
       <div class="table-wrap">
         <table class="grid-table">
           <caption class="sr-only">Grant and project activity listed in the CV</caption>
           <thead><tr><th scope="col">${t("Period", "Мерзімі")}</th><th scope="col">${t("Project", "Жоба")}</th><th scope="col">${t("Organization", "Ұйым")}</th><th scope="col">${t("Position", "Рөлі")}</th></tr></thead>
           <tbody>${grants
             .map(
-              (g) => `
+              (g, i) => `
             <tr${g.main ? ' class="is-main"' : ""}>
-              <td data-label="Period">${esc(g.period)}</td>
-              <th scope="row" data-label="Project">${esc(g.title)}</th>
-              <td data-label="Organization">${esc(g.org)}</td>
-              <td data-label="Position">${esc(g.role)}</td>
+              <td data-label="Period">${t(g.period, kkDate(g.period))}</td>
+              <th scope="row" data-label="Project">${t(g.title, grantsKk[i].title)}</th>
+              <td data-label="Organization">${t(g.org, grantsKk[i].org)}</td>
+              <td data-label="Position">${t(g.role, grantsKk[i].role)}</td>
             </tr>`
             )
             .join("")}</tbody>
@@ -89,7 +88,7 @@ ${split("themes", "Themes", `<div class="theme-grid">${themeCards}</div>`, {
 })}
 ${split("project", mainProject.title, project, { intro: "The NU research project, as recorded on the NU Research Portal.", introKk: "NU Research Portal-да тіркелген Назарбаев Университетінің ғылыми жобасы." })}
 ${split("grants", "Grants and project activity", grantTable, { kk: "Гранттар мен жобалар", tone: "paper", intro: "The grant table of the CV, in CV order.", introKk: "CV-дегі гранттар кестесі, сол ретпен." })}
-${split("fieldwork", "Fieldwork, ethics approvals and corpora", `${originalNote()}<div class="card">${rows(fieldwork)}</div>`, { kk: "Далалық зерттеулер, этикалық рұқсаттар және корпустар", tone: "sand" })}`;
+${split("fieldwork", "Fieldwork, ethics approvals and corpora", `<div class="card">${rows(fieldwork, { kk: fieldworkKk })}</div>`, { kk: "Далалық зерттеулер, этикалық рұқсаттар және корпустар", tone: "sand" })}`;
 
   return {
     path: "/research/",

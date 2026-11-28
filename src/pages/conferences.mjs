@@ -3,10 +3,11 @@ import { publications } from "../data/publications.mjs";
 import { esc, ext, langAttr, normTitle, t } from "../lib/html.mjs";
 import { pageHead } from "../lib/layout.mjs";
 import { originalNote } from "../lib/components.mjs";
+import { presentationsKk, seminarsKk, invitedKk, kkDate, kkPlace } from "../data/i18n-lists.mjs";
 
 const procByTitle = new Map(publications.filter((p) => p.type === "proceedings").map((p) => [normTitle(p.title), p]));
 
-function talk(x, i) {
+function talk(x, i, kk = {}) {
   const proc = x.proc ? procByTitle.get(normTitle(x.title)) : null;
   const links = [
     ...(x.links || []).map(([l, u]) => `<li>${ext(l, u)}</li>`),
@@ -14,17 +15,17 @@ function talk(x, i) {
   ].join("");
   return `
   <li class="talk card" data-anim style="--i:${Math.min(i, 5)}">
-    <div class="talk-date"><span>${esc(x.date)}</span>${x.where ? `<span class="talk-where">${esc(x.where)}</span>` : ""}</div>
+    <div class="talk-date"><span>${t(x.date, kkDate(x.date))}</span>${x.where ? `<span class="talk-where">${t(x.where, kkPlace(x.where))}</span>` : ""}</div>
     <div class="talk-body">
       ${x.authors ? `<p class="talk-authors">${esc(x.authors)}</p>` : ""}
-      <h4 class="talk-title"${langAttr(x.title)}>${esc(x.title)}</h4>
-      ${x.event ? `<p class="talk-event">${esc(x.event)}</p>` : ""}
+      <h4 class="talk-title"${langAttr(x.title)}>${t(x.title, kk.title || null)}</h4>
+      ${x.event ? `<p class="talk-event">${t(x.event, kk.event || null)}</p>` : ""}
       ${links ? `<ul class="pub-links">${links}</ul>` : ""}
     </div>
   </li>`;
 }
 
-function byYear(items, idPrefix) {
+function byYear(items, idPrefix, kkList) {
   const years = [...new Set(items.map((i) => i.year))].sort((a, b) => b - a);
   return years
     .map((y, idx) => {
@@ -32,21 +33,21 @@ function byYear(items, idPrefix) {
       return `
     <details class="year-fold" data-fold${idx < 2 ? " open" : ""}>
       <summary><span class="fold-year">${y}</span><span class="fold-count">${group.length}</span></summary>
-      <ul class="talk-list" id="${idPrefix}-${y}">${group.map(talk).join("")}</ul>
+      <ul class="talk-list" id="${idPrefix}-${y}">${group.map((x, i) => talk(x, i, kkList[items.indexOf(x)])).join("")}</ul>
     </details>`;
     })
     .join("");
 }
 
-const block = (id, tone, en, kk, items, prefix) => `
+const block = (id, tone, en, kk, items, prefix, kkList) => `
 <section class="section tone-${tone}" id="${id}" aria-labelledby="${id}-h" data-reveal>
   <div class="container">
     <header class="sec-head">
       <h2 id="${id}-h" class="sw sw-scroll">${t(en, kk)}</h2>
       <p class="sec-intro">${t(`${items.length} entries`, `${items.length} жазба`)}</p>
     </header>
-    ${originalNote()}
-    ${byYear(items, prefix)}
+    ${originalNote("Баяндамалардың атаулары түпнұсқа тілінде берілген.")}
+    ${byYear(items, prefix, kkList)}
   </div>
 </section>`;
 
@@ -64,9 +65,9 @@ ${pageHead({
     <li><button class="jump-btn" type="button" data-fold-all="open">${t("Expand all years", "Барлық жылдарды ашу")}</button></li>
   </ul></nav>`,
 })}
-${block("presentations", "ivory", "Conference presentations", "Конференция баяндамалары", presentations, "pres")}
-${block("seminars", "sand", "Seminars and workshops", "Семинарлар мен воркшоптар", seminars, "sem")}
-${block("invited", "ivory", "Invited appearances", "Шақырылған сөз сөйлеулер", invited, "inv")}`;
+${block("presentations", "ivory", "Conference presentations", "Конференция баяндамалары", presentations, "pres", presentationsKk.map((event) => ({ event })))}
+${block("seminars", "sand", "Seminars and workshops", "Семинарлар мен воркшоптар", seminars, "sem", seminarsKk.map((event) => ({ event })))}
+${block("invited", "ivory", "Invited appearances", "Шақырылған сөз сөйлеулер", invited, "inv", invitedKk)}`;
 
   return {
     path: "/conferences/",
