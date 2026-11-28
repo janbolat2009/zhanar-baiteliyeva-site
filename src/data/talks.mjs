@@ -284,7 +284,8 @@ export const invited = [
     date: "24 November 2023",
     where: "National Museum of Kazakhstan",
     title: "Guest speaker at the roundtable «Ғылымда өшпес із қалдырған»",
-    event: "Event dedicated to the 55th anniversary of the ethnographer Serikbol Kondybay, organized by the National Museum of Kazakhstan.",
+    event: "Event dedicated to the 55th anniversary of the ethnographer Serikbol Kondybay, organized by the National Museum of Kazakhstan. She spoke about research on Kondybay’s legacy and students’ interest in mythology.",
+    links: [["Reel by the National Museum", "https://www.instagram.com/reel/C0G2O58L5kj/"]],
   },
   {
     year: 2024,

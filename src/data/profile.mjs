@@ -107,8 +107,8 @@ export const media = [
     year: 2023,
     kind: "Roundtable",
     title: "«Ғылымда өшпес із қалдырған»",
-    text: "Guest speaker at the roundtable dedicated to the 55th anniversary of the ethnographer Serikbol Kondybay, National Museum of Kazakhstan, 24 November 2023.",
-    links: [],
+    text: "Memorial roundtable for the 55th anniversary of the ethnographer and publicist Serikbol Kondybay, National Museum of the Republic of Kazakhstan, 24 November 2023. According to the museum’s post, Zhanar Baiteliyeva spoke about research on the scholar’s legacy and about the interest in mythology among students of different majors.",
+    links: [["Reel by the National Museum", "https://www.instagram.com/reel/C0G2O58L5kj/"]],
   },
   {
     year: 2018,

@@ -251,7 +251,7 @@ main:focus { outline: none; }
 .site-nav { display: flex; align-items: center; gap: 1.5rem; }
 
 /* Below 1120px the navigation becomes a menu panel (when JavaScript is available). */
-@media (max-width: 1119px) {
+@media (max-width: 1279px) {
   .js .nav-toggle { display: inline-flex; }
   .js .site-nav {
     display: none;

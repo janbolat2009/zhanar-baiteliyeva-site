@@ -3,6 +3,36 @@
   "use strict";
 
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+  // Both languages live in the page; dynamic text is written as an en/kk pair too.
+  function bi(en, kk) { return '<span data-l="en">' + en + '</span><span data-l="kk" lang="kk">' + kk + "</span>"; }
+
+  /* ---------- Language switch ---------- */
+  function applyLang(lang) {
+    root.setAttribute("data-lang", lang);
+    root.lang = lang;
+    var title = root.getAttribute("data-title-" + lang);
+    if (title) document.title = title;
+    document.querySelectorAll("[data-ph-" + lang + "]").forEach(function (el) { el.placeholder = el.getAttribute("data-ph-" + lang); });
+    document.querySelectorAll("option[data-" + lang + "]").forEach(function (o) { o.textContent = o.getAttribute("data-" + lang); });
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-set-lang") === lang ? "true" : "false"); });
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+  }
+  applyLang(root.getAttribute("data-lang") === "kk" ? "kk" : "en");
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var lang = b.getAttribute("data-set-lang");
+      if (lang === root.getAttribute("data-lang")) return;
+      if (reduceMotion) { applyLang(lang); return; }
+      root.classList.add("lang-out");
+      window.setTimeout(function () {
+        applyLang(lang);
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { root.classList.remove("lang-out"); });
+        });
+      }, 280);
+    });
+  });
 
   /* ---------- Mobile menu ---------- */
   var toggle = document.querySelector("[data-nav-toggle]");
@@ -13,7 +43,7 @@
     var setOpen = function (open) {
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       nav.classList.toggle("is-open", open);
-      if (label) label.textContent = open ? "Close" : "Menu";
+      if (label) label.innerHTML = open ? bi("Close", "Жабу") : bi("Menu", "Мәзір");
     };
     toggle.addEventListener("click", function () {
       setOpen(toggle.getAttribute("aria-expanded") !== "true");
@@ -31,19 +61,49 @@
       if (header && !header.contains(e.target)) setOpen(false);
     });
     window.addEventListener("resize", function () {
-      if (window.innerWidth >= 1120) setOpen(false);
+      if (window.innerWidth >= 1280) setOpen(false);
     });
   }
 
   /* ---------- Gentle reveal on scroll ---------- */
-  var revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal], [data-inview]"));
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal], [data-inview], [data-anim]"));
   if (revealEls.length && "IntersectionObserver" in window && !reduceMotion) {
     document.documentElement.classList.add("reveal-ready");
+    // Count a figure up from a little below its value.
+    var countUp = function (el) {
+      var end = parseInt(el.getAttribute("data-count"), 10);
+      if (!end) return;
+      var start = end > 1000 ? end - 40 : 0;
+      var t0 = null;
+      var step = function (ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / 1400);
+        var eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = String(Math.round(start + (end - start) * eased));
+        if (p < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    };
+    var revealEl = function (el) {
+      el.classList.add("is-visible");
+      if (el.hasAttribute("data-anim")) {
+        el.classList.add("in");
+        // Once the entrance has played, drop the start state so hover effects work freely.
+        el.addEventListener("transitionend", function done(e) {
+          if (e.propertyName !== "transform") return;
+          el.removeAttribute("data-anim");
+          el.removeAttribute("data-anim-from");
+          el.classList.remove("in");
+          el.removeEventListener("transitionend", done);
+        });
+      }
+      el.querySelectorAll("[data-count]").forEach(countUp);
+    };
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) {
-            en.target.classList.add("is-visible");
+            revealEl(en.target);
             io.unobserve(en.target);
           }
         });
@@ -60,7 +120,7 @@
         if (el.classList.contains("is-visible")) return;
         var r = el.getBoundingClientRect();
         if (r.top < limit && r.bottom > 0) {
-          el.classList.add("is-visible");
+          revealEl(el);
           io.unobserve(el);
         }
       });
@@ -75,6 +135,21 @@
     window.addEventListener("beforeprint", function () {
       revealEls.forEach(function (el) { el.classList.add("is-visible"); });
     });
+  }
+
+  /* ---------- Gentle parallax on the portrait ---------- */
+  var para = document.querySelector("[data-parallax]");
+  if (para && !reduceMotion) {
+    var ptick = false;
+    window.addEventListener("scroll", function () {
+      if (ptick) return;
+      ptick = true;
+      window.requestAnimationFrame(function () {
+        ptick = false;
+        var y = Math.min(window.scrollY, 900);
+        para.style.transform = "translateY(" + (y * -0.06).toFixed(1) + "px)";
+      });
+    }, { passive: true });
   }
 
   /* ---------- Reading progress and header shadow ---------- */
@@ -100,12 +175,12 @@
   var chart = document.querySelector("[data-rhythm]");
   if (chart) {
     var out = document.querySelector("[data-readout-out]");
-    var fallback = out ? out.getAttribute("data-default") : "";
+    var fallback = out ? out.innerHTML : "";
     var show = function (e) {
-      var a = e.target.closest("a[data-readout]");
-      if (a && out) out.textContent = a.getAttribute("data-readout");
+      var a = e.target.closest("a[data-readout-en]");
+      if (a && out) out.innerHTML = bi(a.getAttribute("data-readout-en"), a.getAttribute("data-readout-kk"));
     };
-    var reset = function () { if (out) out.textContent = fallback; };
+    var reset = function () { if (out) out.innerHTML = fallback; };
     chart.addEventListener("mouseover", show);
     chart.addEventListener("focusin", show);
     chart.addEventListener("mouseleave", reset);
@@ -122,7 +197,7 @@
       var open = detailsToggle.getAttribute("aria-pressed") !== "true";
       document.querySelectorAll(".pub:not([hidden]) .pub-more").forEach(function (d) { d.open = open; });
       detailsToggle.setAttribute("aria-pressed", open ? "true" : "false");
-      detailsToggle.textContent = open ? "Hide all details" : "Show all details";
+      detailsToggle.innerHTML = open ? bi("Hide all details", "Мәліметтерді жасыру") : bi("Show all details", "Барлық мәліметті ашу");
     });
   }
 

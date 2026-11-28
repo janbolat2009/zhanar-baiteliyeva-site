@@ -37,9 +37,26 @@ export const words = (text, start = 0) => {
     .join(" ");
 };
 
-// A heading whose words animate. The full text stays available to assistive tech.
-export const heading = (tag, text, { cls = "", mode = "scroll", id = "" } = {}) =>
-  `<${tag}${id ? ` id="${id}"` : ""} class="sw sw-${mode}${cls ? ` ${cls}` : ""}" aria-label="${esc(text)}"><span aria-hidden="true">${words(text)}</span></${tag}>`;
+// Bilingual text. Both languages are in the page; CSS shows the active one
+// (html[data-lang]) and main.js cross-fades between them.
+export const th = (enHtml, kkHtml) =>
+  kkHtml == null || kkHtml === enHtml
+    ? enHtml
+    : `<span data-l="en">${enHtml}</span><span data-l="kk" lang="kk">${kkHtml}</span>`;
+export const t = (en, kk) => th(esc(en), kk == null ? null : esc(kk));
+// Block-level variant for paragraphs and lists.
+export const tb = (enHtml, kkHtml, tag = "div") =>
+  kkHtml == null
+    ? enHtml
+    : `<${tag} data-l="en">${enHtml}</${tag}><${tag} data-l="kk" lang="kk">${kkHtml}</${tag}>`;
+
+// A heading whose words rise out of a mask, in one or two languages.
+export const heading = (tag, text, { cls = "", mode = "scroll", id = "", kk = null } = {}) => {
+  const inner = kk
+    ? `<span data-l="en">${words(text)}</span><span data-l="kk" lang="kk">${words(kk)}</span>`
+    : words(text);
+  return `<${tag}${id ? ` id="${id}"` : ""} class="sw sw-${mode}${cls ? ` ${cls}` : ""}">${inner}</${tag}>`;
+};
 
 export const plural =(n, one, many) => `${n} ${n === 1 ? one : many}`;
 

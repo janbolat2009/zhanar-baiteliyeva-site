@@ -1,53 +1,73 @@
 import { courses, mentoring, serviceGroups, development } from "../data/service.mjs";
-import { esc } from "../lib/html.mjs";
+import { coursesKk, serviceTitleKk } from "../data/i18n.mjs";
+import { esc, t } from "../lib/html.mjs";
 import { pageHead } from "../lib/layout.mjs";
-import { split, rows } from "../lib/components.mjs";
+import { split, rows, originalNote } from "../lib/components.mjs";
 
 export function teaching() {
-  const courseList = `<ul class="course-list">${courses
-    .map((c) => `<li>${c.code ? `<span class="course-code">${esc(c.code)}</span>` : ""}<span class="course-title">${esc(c.title)}</span></li>`)
-    .join("")}</ul>`;
+  const courseCards = `<div class="course-grid">${courses
+    .map(
+      (c, i) => `
+    <div class="course-card" data-anim style="--i:${Math.min(i, 9)}">
+      <span class="course-code">${c.code ? esc(c.code) : "NU"}</span>
+      <span class="course-title">${t(c.title, coursesKk[c.title])}</span>
+    </div>`
+    )
+    .join("")}</div>
+    <p class="entry-note">${t(
+      "The CV lists these courses without years. Course and digital materials are on the Books page.",
+      "CV-де бұл курстар жылдарсыз көрсетілген. Курстық және цифрлық материалдар «Кітаптар» бетінде."
+    )} <a href="/books/#digital">${t("Open", "Ашу")}</a></p>`;
 
+  const tones = ["ivory", "sand"];
   const groups = serviceGroups
-    .map((g) => split(g.id, g.title, rows(g.items), { intro: `${g.items.length} entries` }))
+    .map((g, i) =>
+      split(g.id, g.title, `${originalNote()}<div class="card">${rows(g.items)}</div>`, {
+        kk: serviceTitleKk[g.id],
+        tone: tones[(i + 1) % 2],
+        intro: `${g.items.length} entries`,
+        introKk: `${g.items.length} жазба`,
+      })
+    )
     .join("");
 
   const jump = `
   <nav class="jump" aria-label="Sections on this page">
     <ul>
-      <li><a href="#courses">Courses</a></li>
-      <li><a href="#mentoring">Mentoring</a></li>
-      ${serviceGroups.map((g) => `<li><a href="#${g.id}">${esc(g.title)}</a></li>`).join("")}
-      <li><a href="#development">Professional development</a></li>
+      <li><a href="#courses">${t("Courses", "Курстар")}</a></li>
+      <li><a href="#mentoring">${t("Mentoring", "Тәлімгерлік")}</a></li>
+      ${serviceGroups.map((g) => `<li><a href="#${g.id}">${t(g.title, serviceTitleKk[g.id])}</a></li>`).join("")}
+      <li><a href="#development">${t("Professional development", "Біліктілікті арттыру")}</a></li>
     </ul>
   </nav>`;
 
   const body = `
 ${pageHead({
   title: "Teaching & Academic Service",
-  lede: "Courses taught at Nazarbayev University, mentoring, peer review, assessment work and the organization of academic events, grouped by kind of activity.",
+  titleKk: "Оқыту және академиялық қызмет",
+  lede: "Courses taught at Nazarbayev University, mentoring, peer review, assessment work and the organization of academic events.",
+  ledeKk: "Назарбаев Университетіндегі курстар, тәлімгерлік, рецензиялау, тілдік бағалау және ғылыми іс-шараларды ұйымдастыру.",
   crumbs: jump,
 })}
-${split("courses", "Courses at Nazarbayev University", `${courseList}<p class="entry-note">The CV lists these courses under “Teaching activities at NU” without years. Course and digital materials she developed are on the <a href="/books/#digital">Books page</a>.</p>`)}
-${split("mentoring", "Mentoring and student research", rows(mentoring), {
+${split("courses", "Courses at Nazarbayev University", courseCards, { kk: "Назарбаев Университетіндегі курстар", tone: "teal" })}
+${split("mentoring", "Mentoring and student research", `${originalNote()}<div class="card">${rows(mentoring)}</div>`, {
+  kk: "Тәлімгерлік және студенттік зерттеулер",
   intro: "Individual students are not named here.",
+  introKk: "Студенттердің аты-жөні көрсетілмейді.",
 })}
 ${groups}
 ${split(
   "development",
   "Professional development",
-  `<details class="long-list">
-    <summary>Show all ${development.length} trainings, seminars and courses</summary>
-    ${rows(development)}
-  </details>`,
-  { intro: "Trainings, seminars and courses attended, as listed in the CV, newest first." }
+  `${originalNote()}<details class="long-list card"><summary>${t(`Show all ${development.length} trainings, seminars and courses`, `Барлық ${development.length} тренинг, семинар мен курсты көрсету`)}</summary>${rows(development)}</details>`,
+  { kk: "Біліктілікті арттыру", tone: "paper", intro: "Trainings, seminars and courses attended, newest first.", introKk: "Қатысқан тренингтер, семинарлар мен курстар, соңғысынан бастап." }
 )}`;
 
   return {
     path: "/teaching/",
     title: "Teaching & Academic Service",
-    description:
-      "Courses taught at Nazarbayev University, peer review, textbook expertise, KAZTEST and language testing work, conference organization and professional development of Zhanar Baiteliyeva.",
+    titleKk: "Оқыту және академиялық қызмет",
+    description: "Courses taught at Nazarbayev University, peer review, textbook expertise, KAZTEST and language testing work, conference organization and professional development of Zhanar Baiteliyeva.",
     body,
   };
 }
