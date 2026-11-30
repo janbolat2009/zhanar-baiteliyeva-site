@@ -199,26 +199,30 @@ html[data-lang="kk"] .lang-switch [data-set-lang="kk"] { color: var(--ivory); }
   pointer-events: none;
 }
 .hero-grid { position: relative; z-index: 1; }
-.portrait-img { border-radius: var(--r-lg); box-shadow: 0 34px 60px -32px rgba(11, 43, 49, 0.6); }
-.portrait-frame::after { border-radius: var(--r-lg); }
+.portrait-img { box-shadow: 0 22px 40px -18px rgba(11, 43, 49, 0.55); }
+/* Positioning lives on the outer element (never animated, so the centering
+   transform can never be clobbered by a transform-based entrance). The visual
+   pill and its own fade-in live on the inner .badge-in. */
 .portrait-badge {
   position: absolute;
-  left: -1.75rem;
-  bottom: 1.75rem;
+  left: 50%;
+  bottom: -1.1rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(13.5rem, calc(100vw - 2.5rem));
+}
+.badge-in {
   display: grid;
-  gap: 0.15rem;
-  max-width: 15.5rem;
-  padding: 0.85rem 1.05rem;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: 999px;
   background: var(--paper);
-  box-shadow: 0 22px 40px -22px rgba(11, 43, 49, 0.5);
+  box-shadow: 0 16px 30px -18px rgba(11, 43, 49, 0.5);
+  text-align: center;
 }
-.badge-k { color: var(--ink); font-size: 0.92rem; font-weight: 700; line-height: 1.3; }
-.badge-v { color: var(--turq); font-size: 0.85rem; font-weight: 600; }
-@media (max-width: 899px) {
-  .portrait-badge { left: auto; right: -0.75rem; bottom: -1.25rem; max-width: 12rem; }
-}
+.badge-k { color: var(--ink); font-size: 0.82rem; font-weight: 700; line-height: 1.25; }
+.badge-v { color: var(--turq); font-size: 0.76rem; font-weight: 600; }
 
 /* ---------- Key figures ---------- */
 .stats-band { background: var(--ivory); padding-block: 0 clamp(2.5rem, 5vw, 3.75rem); }

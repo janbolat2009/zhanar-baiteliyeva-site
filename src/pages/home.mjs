@@ -136,9 +136,11 @@ export function home() {
     <figure class="hero-portrait">
       <div class="portrait-frame" data-parallax>
         <div class="portrait-img"><img src="${asset("img/portrait.jpg")}" width="580" height="580" alt="Portrait of Zhanar Baiteliyeva" fetchpriority="high"></div>
-        <div class="portrait-badge" data-hero style="--d:1.2s">
-          <span class="badge-k">${t("Candidate of Philological Sciences", "Филология ғылымдарының кандидаты")}</span>
-          <span class="badge-v">${t("Turkic Languages, 2008", "Түркі тілдері, 2008")}</span>
+        <div class="portrait-badge">
+          <div class="badge-in" data-hero style="--d:1.2s">
+            <span class="badge-k">${t("Candidate of Philological Sciences", "Филология ғылымдарының кандидаты")}</span>
+            <span class="badge-v">${t("Turkic Languages, 2008", "Түркі тілдері, 2008")}</span>
+          </div>
         </div>
       </div>
     </figure>
